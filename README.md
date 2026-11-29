@@ -9,10 +9,6 @@
 </p>
 
 <p align="center">
-  <img alt="Active days, weeks and months" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/rings.svg" width="100%">
-</p>
-
-<p align="center">
   <img alt="Contribution calendar for the last year" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/calendar.svg" width="100%">
 </p>
 
