@@ -39,9 +39,9 @@ const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, s
 const MONO = `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace`;
 const style = (extra = '') => `
   <style>
-    :root { --bg:#ffffff; --border:#d0d7de; --text:#1f2328; --muted:#59636e; --accent:#1a7f37; --accent2:#2da44e; --soft:#dafbe1; --grid:#eaeef2; }
+    :root { --bg:#ffffff; --border:#d0d7de; --text:#1f2328; --muted:#59636e; --accent:#9a6700; --accent2:#d4a72c; --soft:#fff8c5; --grid:#eaeef2; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg:#0d1117; --border:#30363d; --text:#e6edf3; --muted:#9198a1; --accent:#3fb950; --accent2:#2ea043; --soft:#0f2e1a; --grid:#21262d; }
+      :root { --bg:#0d1117; --border:#30363d; --text:#e6edf3; --muted:#9198a1; --accent:#ffc850; --accent2:#d29922; --soft:#3b2e0a; --grid:#21262d; }
     }
     text { font-family: ${FONT}; fill: var(--text); }
     .muted { fill: var(--muted); }
@@ -281,56 +281,6 @@ const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="
 </svg>
 `;
 
-// ---------- tech stack marquee ----------
-// Two rows of pills scrolling in opposite directions, faded out at the edges.
-const rowsOfTech = [
-  [['PHP 8', '#777BB4'], ['JavaScript', '#F7DF1E'], ['TypeScript', '#3178C6'], ['Node.js', '#5FA04E'], ['React', '#61DAFB'],
-   ['Next.js', 'var(--text)'], ['Astro', '#BC52EE'], ['Vite', '#646CFF'], ['Python', '#3776AB'], ['HTML / CSS', '#E34F26']],
-  [['MySQL', '#4479A1'], ['MongoDB', '#47A248'], ['SQLite', '#0F80CC'], ['WordPress', '#21759B'], ['WooCommerce', '#96588A'],
-   ['Docker', '#2496ED'], ['Nginx', '#009639'], ['Caddy', '#1F88C0'], ['GitHub Actions', '#2088FF'], ['Vercel', 'var(--text)'],
-   ['Netlify', '#00C7B7'], ['REST APIs', 'var(--accent)'], ['Webhooks', 'var(--accent)']],
-];
-const MW = 800, MH = 116, pillH = 32, gapX = 10;
-const pillRow = (items, y) => {
-  let x = 0;
-  const one = items.map(([name, color]) => {
-    const w = r2(name.length * 7.6 + 42);
-    const el = `<g transform="translate(${r2(x)} ${y})">
-        <rect width="${w}" height="${pillH}" rx="${pillH / 2}" fill="var(--bg)" stroke="var(--border)"/>
-        <circle cx="18" cy="${pillH / 2}" r="5" fill="${color}"/>
-        <text x="30" y="${pillH / 2 + 5}" font-size="13" font-weight="600">${esc(name)}</text>
-      </g>`;
-    x += w + gapX;
-    return el;
-  }).join('');
-  return { svg: one, width: r2(x) };
-};
-const marqueeRows = rowsOfTech.map((items, k) => {
-  const { svg, width } = pillRow(items, 0);
-  // The row is drawn twice side by side, so sliding it by one width loops seamlessly.
-  const dir = k % 2 ? 'right' : 'left';
-  return { svg: `<g class="m${dir}" style="--w:-${width}px; animation-duration:${r2(width / 28)}s">${svg}<g transform="translate(${width} 0)">${svg}</g></g>`, width };
-});
-const stack = `<svg xmlns="http://www.w3.org/2000/svg" width="${MW}" height="${MH}" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Tech stack: ${rowsOfTech.flat().map(([n]) => n).join(', ')}">${style(`
-    .mleft { animation: mleft linear infinite; }
-    .mright { animation: mright linear infinite; }
-    @keyframes mleft { from { transform: translateX(0); } to { transform: translateX(var(--w)); } }
-    @keyframes mright { from { transform: translateX(var(--w)); } to { transform: translateX(0); } }`)}
-  <defs>
-    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/>
-      <stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="edges"><rect x="0" y="0" width="${MW}" height="${MH}" fill="url(#fade)"/></mask>
-  </defs>
-  ${frame(MW, MH)}${sheen(MW)}
-  <g mask="url(#edges)">
-    <g transform="translate(0 20)">${marqueeRows[0].svg}</g>
-    <g transform="translate(0 ${20 + pillH + 12})">${marqueeRows[1].svg}</g>
-  </g>
-</svg>
-`;
-
 // ---------- consistency rings ----------
 const activeDays = days.filter((d) => d.contributionCount > 0).length;
 const activeWeeks = cal.weeks.filter((w) => w.contributionDays.some((d) => d.contributionCount > 0)).length;
@@ -386,13 +336,13 @@ cal.weeks.forEach((w, wi) => {
 });
 const sweepW = 160;
 const calendarSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Contribution calendar: ${cal.totalContributions} contributions in the last year">${style(`
-    .l0 { fill: #ebedf0; } .l1 { fill: #9be9a8; } .l2 { fill: #40c463; } .l3 { fill: #30a14e; } .l4 { fill: #216e39; }
-    @media (prefers-color-scheme: dark) { .l0 { fill: #161b22; } .l1 { fill: #0e4429; } .l2 { fill: #006d32; } .l3 { fill: #26a641; } .l4 { fill: #39d353; } }
+    .l0 { fill: #ebedf0; } .l1 { fill: #fff1c2; } .l2 { fill: #ffd666; } .l3 { fill: #f0b429; } .l4 { fill: #b7791f; }
+    @media (prefers-color-scheme: dark) { .l0 { fill: #161b22; } .l1 { fill: #3d2e00; } .l2 { fill: #7a5a00; } .l3 { fill: #c99a1e; } .l4 { fill: #ffc850; } }
     .c { opacity: 0; animation: pop .45s ease-out forwards; }
     @keyframes pop { from { opacity: 0; } to { opacity: 1; } }`)}
   <defs>
     <linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#56d364" stop-opacity="0"/><stop offset=".5" stop-color="#56d364" stop-opacity=".6"/><stop offset="1" stop-color="#56d364" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffd97a" stop-opacity="0"/><stop offset=".5" stop-color="#ffd97a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd97a" stop-opacity="0"/>
     </linearGradient>
     <mask id="filled">${calCells.filter((c) => c.d.contributionCount > 0).map((c) => `<rect x="${c.x}" y="${c.y}" width="${cell}" height="${cell}" rx="2" fill="#fff"/>`).join('')}</mask>
   </defs>
@@ -505,7 +455,6 @@ writeFileSync('dist/calendar.svg', calendarSvg);
 writeFileSync('dist/build.svg', buildSvg);
 writeFileSync('dist/contact.svg', contact);
 writeFileSync('dist/divider.svg', divider);
-writeFileSync('dist/stack.svg', stack);
 writeFileSync('dist/rings.svg', ringsSvg);
 writeFileSync('dist/header.svg', header);
 writeFileSync('dist/stats.svg', stats);

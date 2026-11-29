@@ -9,10 +9,6 @@
 </p>
 
 <p align="center">
-  <img alt="Tech stack" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/stack.svg" width="100%">
-</p>
-
-<p align="center">
   <img alt="Contributions and streaks" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/stats.svg" width="100%">
 </p>
 
