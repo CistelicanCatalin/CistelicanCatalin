@@ -129,10 +129,3 @@ I am glad to solve a problem with you live, or talk through how I would approach
 <p align="center">
   <a href="https://horizen.ro/contact">horizen.ro/contact</a> · <a href="mailto:hello@horizen.ro">hello@horizen.ro</a> · <a href="https://www.linkedin.com/in/cistelican-catalin-cristian-ab56b2162/">LinkedIn</a>
 </p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/snake-dark.svg">
-    <img alt="Contribution graph eaten by a snake" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/snake.svg" width="100%">
-  </picture>
-</p>
