@@ -9,7 +9,15 @@
 </p>
 
 <p align="center">
+  <img alt="Tech stack" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/stack.svg" width="100%">
+</p>
+
+<p align="center">
   <img alt="Contributions and streaks" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/stats.svg" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Active days, weeks and months" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/rings.svg" width="100%">
 </p>
 
 <p align="center">
@@ -23,7 +31,7 @@
   </picture>
 </p>
 
-<p align="center"><sub>Most of my work lives in private repositories, so these include private contributions. Updated automatically every few hours.</sub></p>
+<p align="center"><sub>Most of my work lives in private repositories, so these include private contributions. Updated automatically once a day.</sub></p>
 
 ---
 

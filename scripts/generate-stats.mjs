@@ -281,7 +281,91 @@ const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="
 </svg>
 `;
 
+// ---------- tech stack marquee ----------
+// Two rows of pills scrolling in opposite directions, faded out at the edges.
+const rowsOfTech = [
+  [['PHP 8', '#777BB4'], ['JavaScript', '#F7DF1E'], ['TypeScript', '#3178C6'], ['Node.js', '#5FA04E'], ['React', '#61DAFB'],
+   ['Next.js', 'var(--text)'], ['Astro', '#BC52EE'], ['Vite', '#646CFF'], ['Python', '#3776AB'], ['HTML / CSS', '#E34F26']],
+  [['MySQL', '#4479A1'], ['MongoDB', '#47A248'], ['SQLite', '#0F80CC'], ['WordPress', '#21759B'], ['WooCommerce', '#96588A'],
+   ['Docker', '#2496ED'], ['Nginx', '#009639'], ['Caddy', '#1F88C0'], ['GitHub Actions', '#2088FF'], ['Vercel', 'var(--text)'],
+   ['Netlify', '#00C7B7'], ['REST APIs', 'var(--accent)'], ['Webhooks', 'var(--accent)']],
+];
+const MW = 800, MH = 116, pillH = 32, gapX = 10;
+const pillRow = (items, y) => {
+  let x = 0;
+  const one = items.map(([name, color]) => {
+    const w = r2(name.length * 7.6 + 42);
+    const el = `<g transform="translate(${r2(x)} ${y})">
+        <rect width="${w}" height="${pillH}" rx="${pillH / 2}" fill="var(--bg)" stroke="var(--border)"/>
+        <circle cx="18" cy="${pillH / 2}" r="5" fill="${color}"/>
+        <text x="30" y="${pillH / 2 + 5}" font-size="13" font-weight="600">${esc(name)}</text>
+      </g>`;
+    x += w + gapX;
+    return el;
+  }).join('');
+  return { svg: one, width: r2(x) };
+};
+const marqueeRows = rowsOfTech.map((items, k) => {
+  const { svg, width } = pillRow(items, 0);
+  // The row is drawn twice side by side, so sliding it by one width loops seamlessly.
+  const dir = k % 2 ? 'right' : 'left';
+  return { svg: `<g class="m${dir}" style="--w:-${width}px; animation-duration:${r2(width / 28)}s">${svg}<g transform="translate(${width} 0)">${svg}</g></g>`, width };
+});
+const stack = `<svg xmlns="http://www.w3.org/2000/svg" width="${MW}" height="${MH}" viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Tech stack: ${rowsOfTech.flat().map(([n]) => n).join(', ')}">${style(`
+    .mleft { animation: mleft linear infinite; }
+    .mright { animation: mright linear infinite; }
+    @keyframes mleft { from { transform: translateX(0); } to { transform: translateX(var(--w)); } }
+    @keyframes mright { from { transform: translateX(var(--w)); } to { transform: translateX(0); } }`)}
+  <defs>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/>
+      <stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edges"><rect x="0" y="0" width="${MW}" height="${MH}" fill="url(#fade)"/></mask>
+  </defs>
+  ${frame(MW, MH)}${sheen(MW)}
+  <g mask="url(#edges)">
+    <g transform="translate(0 20)">${marqueeRows[0].svg}</g>
+    <g transform="translate(0 ${20 + pillH + 12})">${marqueeRows[1].svg}</g>
+  </g>
+</svg>
+`;
+
+// ---------- consistency rings ----------
+const activeDays = days.filter((d) => d.contributionCount > 0).length;
+const activeWeeks = cal.weeks.filter((w) => w.contributionDays.some((d) => d.contributionCount > 0)).length;
+const rings = [
+  { n: activeDays, of: days.length, label: 'active days', sub: 'in the last year' },
+  { n: activeWeeks, of: cal.weeks.length, label: 'active weeks', sub: 'in the last year' },
+  { n: activeMonths, of: 12, label: 'active months', sub: 'in the last 12' },
+];
+const RW = 800, RH = 150, rcol = RW / 3, rr = 36, C = 2 * Math.PI * rr;
+const ringsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${RW}" height="${RH}" viewBox="0 0 ${RW} ${RH}" role="img" aria-label="${rings.map((g) => `${g.n} of ${g.of} ${g.label}`).join(', ')}">${style()}
+  <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/>
+  </linearGradient></defs>
+  ${frame(RW, RH)}${sheen(RW)}
+  ${rings.map((g, k) => {
+    const cx = rcol * k + 70, cy = RH / 2 + 2, ratio = Math.min(1, g.n / g.of);
+    const pct = Math.round(ratio * 100), delay = r2(0.3 + k * 0.2);
+    return `<g class="rise" style="animation-delay:${r2(k * 0.12)}s">
+    <circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="var(--grid)" stroke-width="9"/>
+    <circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="${r2(C)}" stroke-dashoffset="${r2(C)}" transform="rotate(-90 ${cx} ${cy})">
+      <animate attributeName="stroke-dashoffset" from="${r2(C)}" to="${r2(C * (1 - ratio))}" begin="${delay}s" dur="1.4s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
+    </circle>
+    <text x="${cx}" y="${cy + 5}" font-size="14" font-weight="700" text-anchor="middle" class="accent">${pct}%</text>
+    <text x="${cx + rr + 24}" y="${cy - 6}" font-size="26" font-weight="700">${num(g.n)}<tspan font-size="14" font-weight="400" class="muted"> / ${num(g.of)}</tspan></text>
+    <text x="${cx + rr + 24}" y="${cy + 16}" font-size="13" font-weight="600">${esc(g.label)}</text>
+    <text x="${cx + rr + 24}" y="${cy + 33}" font-size="12" class="muted">${esc(g.sub)}</text>
+  </g>`;
+  }).join('\n  ')}
+</svg>
+`;
+
 mkdirSync('dist', { recursive: true });
+writeFileSync('dist/stack.svg', stack);
+writeFileSync('dist/rings.svg', ringsSvg);
 writeFileSync('dist/header.svg', header);
 writeFileSync('dist/stats.svg', stats);
 writeFileSync('dist/activity.svg', activity);
