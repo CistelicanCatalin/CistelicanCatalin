@@ -1,0 +1,102 @@
+{
+  "theme": {
+    "accent": {
+      "light": "#9a6700",
+      "dark": "#ffc850"
+    },
+    "accent2": {
+      "light": "#d4a72c",
+      "dark": "#d29922"
+    },
+    "soft": {
+      "light": "#fff8c5",
+      "dark": "#3b2e0a"
+    },
+    "levels": {
+      "light": [
+        "#ebedf0",
+        "#fff1c2",
+        "#ffd666",
+        "#f0b429",
+        "#b7791f"
+      ],
+      "dark": [
+        "#161b22",
+        "#3d2e00",
+        "#7a5a00",
+        "#c99a1e",
+        "#ffc850"
+      ]
+    },
+    "sweep": "#ffd97a"
+  },
+  "header": {
+    "name": "Cătălin-Cristian Cistelican",
+    "subtitle": "Full-stack web developer · PHP · JavaScript / TypeScript · MySQL",
+    "highlight": "horizen.ro",
+    "status": "Available for projects",
+    "lines": [
+      "Multi-tenant SaaS platforms",
+      "Marketplaces and e-commerce",
+      "Internal tools people actually use",
+      "Integrations that survive failures",
+      "Open to freelance and contract work"
+    ]
+  },
+  "build": [
+    {
+      "icon": "layers",
+      "title": "Multi-tenant SaaS",
+      "lines": [
+        "One codebase, many organisations,",
+        "strict tenant isolation"
+      ]
+    },
+    {
+      "icon": "bag",
+      "title": "Marketplaces & shops",
+      "lines": [
+        "Vendors, split orders, payouts,",
+        "stock reservation"
+      ]
+    },
+    {
+      "icon": "gear",
+      "title": "Internal business tools",
+      "lines": [
+        "Stock, approvals, barcode",
+        "scanning, audit trails"
+      ]
+    },
+    {
+      "icon": "play",
+      "title": "Learning platforms",
+      "lines": [
+        "Courses, quizzes, progress",
+        "tracking, certificates"
+      ]
+    },
+    {
+      "icon": "link",
+      "title": "Integrations",
+      "lines": [
+        "Payments, accounting, CRM,",
+        "webhooks that retry"
+      ]
+    },
+    {
+      "icon": "shield",
+      "title": "Audits & maintenance",
+      "lines": [
+        "Performance, security,",
+        "deploys and backups"
+      ]
+    }
+  ],
+  "contact": {
+    "title": "Have a project in mind?",
+    "subtitle": "You work directly with the person who writes the code.",
+    "line": "hello@horizen.ro  ·  horizen.ro  ·  LinkedIn",
+    "button": "Start a project"
+  }
+}

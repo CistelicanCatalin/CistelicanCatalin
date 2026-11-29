@@ -24,7 +24,7 @@
   <img alt="Contributions per month over the last 12 months" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/activity.svg" width="100%">
 </p>
 
-<p align="center"><sub>Most of my work lives in private repositories, so these include private contributions. Updated automatically once a day.</sub></p>
+<p align="center"><sub>Most of my work lives in private repositories, so these include private contributions. Updated automatically once a day with <a href="https://github.com/CistelicanCatalin/profile-cards">profile-cards</a>.</sub></p>
 
 <p align="center"><img alt="" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/divider.svg" width="100%"></p>
 

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/profile-graphs.yml", "scripts/**"]
+    paths: [".github/workflows/profile-graphs.yml", ".github/profile-cards.json"]
 
 permissions:
   contents: write
@@ -19,20 +19,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Stats card and activity graph
-        run: node scripts/generate-stats.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_USER: ${{ github.repository_owner }}
+      - uses: CistelicanCatalin/profile-cards@v1
 
       - name: Publish to the output branch
-        uses: crazy-max/ghaction-github-pages@v4
+        uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output
           build_dir: dist
