@@ -2,89 +2,96 @@
 
 <p align="center">
   <b>Full-stack web developer</b> · PHP · JavaScript / TypeScript · MySQL<br>
-  I build custom business software — web platforms that companies run their operations on.
+  The person behind <a href="https://horizen.ro"><b>Horizen</b></a>: websites and custom software built to fit the business.
+</p>
+
+<p align="center">
+  <a href="https://horizen.ro"><img alt="horizen.ro" src="https://img.shields.io/badge/horizen.ro-portfolio-111?style=flat-square"></a>
+  <a href="https://www.linkedin.com/in/cistelican-catalin-cristian-ab56b2162/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white"></a>
+  <a href="mailto:hello@horizen.ro"><img alt="Email" src="https://img.shields.io/badge/hello%40horizen.ro-email-EA4335?style=flat-square&logo=gmail&logoColor=white"></a>
+  <img alt="Available" src="https://img.shields.io/badge/status-available%20for%20new%20projects-2ea44f?style=flat-square">
 </p>
 
 ---
 
 ### About
 
-I work end-to-end on web products: data modelling, backend, frontend, integrations,
-deployment, and the unglamorous parts that keep a system alive in production —
-scheduled jobs, imports, webhook retries, audit trails, error handling.
+Horizen is not an agency. It is me: a freelance developer who takes a project from the
+first conversation to well after launch. You work directly with the person who writes
+the code, and you get the source code and every access at the end.
 
-My work is client software delivered under NDA, so my repositories here are private.
-What I can share is the kind of problems I solve.
+I work end-to-end on web products: data modelling, backend, frontend, integrations,
+deployment, and the unglamorous parts that keep a system alive in production:
+scheduled jobs, imports, webhook retries, audit trails, error handling. Most of my
+clients are Romanian companies that need more than a website.
 
 **Open to:** freelance and contract work.
 
 ---
 
+### Selected work
+
+My own products are named. Client work is described without naming the client; the
+case studies are on [horizen.ro/proiecte](https://horizen.ro/proiecte).
+
+| Project | What it is | Stack |
+|---|---|---|
+| **Rebs Custom Connection** · own product | WordPress plugin that syncs properties and agents from the REBS CRM into agency sites. 167 shortcodes, licensing, automatic updates. | PHP, WordPress, WP-Cron, REST API, WP-CLI |
+| **Chat Bot Asistent** · own product | Salon chatbot that answers questions and books appointments in EvoBeauty, with no external AI and no per-message cost. | PHP, Python, MySQL, GitHub Actions |
+| **Warehouse management app** · client work | Stock, material requests and handover reports, with barcode scanning from a phone. | PHP, MySQL, JavaScript |
+| **Video course platform** · client work | Approved accounts, video and PDF lessons, saved progress, YouTube import. | PHP, MySQL, JavaScript, YouTube Data API |
+| **Online training course** · client work | Lessons, decision quizzes and a verifiable diploma for a European training project. | PHP 8, SQLite, MySQL, JavaScript |
+
+---
+
 ### What I build
 
-**Multi-tenant SaaS platforms**
+**Multi-tenant SaaS platforms.** One codebase serving many organisations, each with its
+own data, users, branding and plan. Tenant isolation enforced at the query layer, roles a
+non-technical admin can manage, and subscription lifecycles: trials, upgrades, failed
+payments, cancellation. The hard part is rarely the feature. It is guaranteeing that
+tenant A never sees tenant B, including in exports, search results and error logs.
 
-One codebase serving many organisations, each with its own data, users, branding and
-plan. Tenant isolation enforced at the query layer, per-tenant configuration and
-theming, role-based permissions that a non-technical admin can manage without calling
-me, and subscription lifecycles — trials, upgrades, failed payments, cancellation.
-Underneath runs the scheduled work nobody sees: reminders, recurring invoices, nightly
-aggregation. The hard part is rarely the feature. It is guaranteeing that tenant A can
-never see tenant B — including in exports, search results and error logs.
+**Marketplaces and e-commerce.** Vendor onboarding, catalogue and stock reservation,
+orders split across vendors, commissions and payouts, returns. The edge cases are the
+work: partial stock, two customers buying the last item at once, a vendor editing a
+product mid-order.
 
-**Marketplaces and e-commerce**
+**Internal business tools.** Stock and document management, approval workflows,
+barcode capture on phones and handheld scanners, audit reporting, exports the accounting
+department accepts. They succeed when someone on the floor can use them without
+training, and every change is still traceable six months later.
 
-Two-sided platforms where both supply and demand need software. Vendor onboarding and
-verification, catalogue and inventory management with stock reservation, checkout,
-orders split across several vendors, fulfilment states, commission calculation and
-payouts, returns. I have built these both as server-rendered PHP and as modern
-JavaScript stacks with one catalogue shared across multiple storefronts. The edge cases
-are the work: partial stock, two customers buying the last item at the same moment, a
-vendor editing a product mid-order.
+**Learning platforms.** Courses, question types and grading, progress tracking,
+certificates, and a separate portal for each role. Gamification only where it measurably
+improves completion.
 
-**Internal business tools**
+**Integrations.** Payment gateways with signature-verified webhooks and idempotent
+handlers, accounting and CRM sync, chatbot notifications, WordPress plugins that bridge
+third-party systems. I assume every external call eventually fails, so these ship with
+retries, dead-letter handling and a log a human can read.
 
-The unglamorous software a company actually runs on. Stock and document management,
-approval workflows, barcode-driven data capture on phones and handheld scanners,
-end-of-shift reconciliation, consumption and audit reporting, exports that the
-accounting department will accept without complaint. These projects succeed or fail on
-two things: whether someone on the floor can use the thing without training, and
-whether every change is still traceable six months later when a number gets disputed.
-
-**Learning and training platforms**
-
-Course and lesson structure, question types and grading, progress tracking and streaks,
-certificates, and a separate portal for each role — learner, instructor, administrator,
-back office. Gamification where it measurably improves completion rates, not where it
-looks good in a demo. Usually paired with organisation-wide reporting, because that is
-what the person signing the contract actually wants to see.
-
-**Integrations**
-
-Making someone else's system talk to mine, reliably. Payment gateways with
-signature-verified webhooks, idempotent handlers and reconciliation against the
-provider's own records. Invoicing and accounting APIs. Two-way CRM synchronisation.
-Chat-bot notifications. WordPress plugins that bridge third-party systems into an
-existing site. I assume every external call eventually fails, so these ship with
-retries, dead-letter handling and a log a human can actually read when a client asks
-why an order did not sync.
+**Audits, maintenance and hosting.** Performance, security and code-quality audits with
+prioritised fixes; taking over projects started by others; updates, backups, deploys and
+migrations off slow hosting.
 
 ---
 
 ### Stack
 
-- **Backend** — PHP (custom MVC and WordPress), Node.js
-- **Databases** — MySQL, MongoDB; relational schema design, query tuning
-- **Frontend** — JavaScript, TypeScript, React, Next.js, Vite, HTML/CSS
-- **Infrastructure** — Docker, Caddy, Nginx, Vercel, Netlify, VPS and shared hosting
-- **Integrations** — REST APIs, webhooks, cron and scheduled jobs, payment and accounting providers
-- **Also** — legacy refactoring, production support, Git
+- **Backend:** PHP 8 (custom MVC and WordPress), Node.js, Python
+- **Databases:** MySQL, MongoDB, SQLite; relational schema design, query tuning
+- **Frontend:** JavaScript, TypeScript, React, Next.js, Astro, Vite, HTML/CSS
+- **WordPress:** custom plugins, WooCommerce, Elementor Pro, WP-Cron, WP-CLI
+- **Infrastructure:** Docker, Caddy, Nginx, GitHub Actions, Vercel, Netlify, VPS
+- **Integrations:** REST APIs, webhooks, payment and accounting providers, Google Maps, Leaflet, YouTube Data API
 
 ---
 
-### A note on the empty repository list
+### Why most repositories here are private
 
-Everything I ship is covered by client confidentiality agreements, so it stays private.
-I do not publish client code, screenshots or architecture — including in interviews.
-If you need to assess my work, I am glad to solve a problem with you live, or talk
-through how I would approach yours.
+Client code stays private, and I do not publish client code, names or architecture
+here. If you need to assess my work,
+I am glad to solve a problem with you live, or talk through how I would approach yours.
+
+**Get in touch:** [hello@horizen.ro](mailto:hello@horizen.ro) · [horizen.ro/contact](https://horizen.ro/contact)
