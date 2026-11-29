@@ -14,10 +14,11 @@
 
 ### Open source
 
-| | |
-|---|---|
-| **[SiteKeeper](https://github.com/CistelicanCatalin/sitekeeper)** <br> <a href="https://github.com/CistelicanCatalin/sitekeeper"><img alt="Stars" src="https://img.shields.io/github/stars/CistelicanCatalin/sitekeeper?style=flat-square&label=%E2%98%85"></a> | Self-hosted monitoring for people who look after client websites: uptime, SSL and domain expiry, incidents, public status pages and monthly client reports. PHP + MySQL. |
-| **[Profile Cards](https://github.com/CistelicanCatalin/profile-cards)** <br> <a href="https://github.com/CistelicanCatalin/profile-cards"><img alt="Stars" src="https://img.shields.io/github/stars/CistelicanCatalin/profile-cards?style=flat-square&label=%E2%98%85"></a> | The animated cards on this page, as a GitHub Action for your own profile. Counts private contributions, no external server. |
+**[SiteKeeper](https://github.com/CistelicanCatalin/sitekeeper)** &nbsp;<a href="https://github.com/CistelicanCatalin/sitekeeper"><img alt="GitHub stars" src="https://img.shields.io/github/stars/CistelicanCatalin/sitekeeper?style=flat-square&label=stars&color=2ea043"></a><br>
+Self-hosted monitoring for people who look after client websites: uptime, SSL and domain expiry, incidents, public status pages and monthly client reports. PHP + MySQL.
+
+**[Profile Cards](https://github.com/CistelicanCatalin/profile-cards)** &nbsp;<a href="https://github.com/CistelicanCatalin/profile-cards"><img alt="GitHub stars" src="https://img.shields.io/github/stars/CistelicanCatalin/profile-cards?style=flat-square&label=stars&color=2ea043"></a><br>
+The animated cards on this page, as a GitHub Action for your own profile. Counts private contributions, no external server.
 
 ### About
 
