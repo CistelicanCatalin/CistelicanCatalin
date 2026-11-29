@@ -1,8 +1,4 @@
 <p align="center">
-  <a href="https://horizen.ro"><img alt="Cătălin-Cristian Cistelican, full-stack web developer" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/header.svg" width="100%"></a>
-</p>
-
-<p align="center">
   <a href="https://horizen.ro"><img alt="horizen.ro" src="https://img.shields.io/badge/horizen.ro-portfolio-111?style=flat-square"></a>
   <a href="https://www.linkedin.com/in/cistelican-catalin-cristian-ab56b2162/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white"></a>
   <a href="mailto:hello@horizen.ro"><img alt="Email" src="https://img.shields.io/badge/hello%40horizen.ro-email-EA4335?style=flat-square&logo=gmail&logoColor=white"></a>
@@ -30,17 +26,16 @@
 
 ### Open source
 
-**[SiteKeeper](https://github.com/CistelicanCatalin/sitekeeper)**<br>
-Self-hosted monitoring for people who look after client websites: uptime, SSL and domain expiry, incidents, public status pages and monthly client reports. PHP + MySQL.
-
-**[Profile Cards](https://github.com/CistelicanCatalin/profile-cards)**<br>
-The animated cards on this page, as a GitHub Action for your own profile. Counts private contributions, no external server.
+<p align="center">
+  <a href="https://github.com/CistelicanCatalin/sitekeeper"><img alt="SiteKeeper: self-hosted monitoring for client websites" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/project-sitekeeper.svg" width="49%"></a>
+  <a href="https://github.com/CistelicanCatalin/profile-cards"><img alt="Profile Cards: animated cards for your GitHub profile" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/project-profile-cards.svg" width="49%"></a>
+</p>
 
 <p align="center"><img alt="" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/divider.svg" width="100%"></p>
 
 ### About
 
-I'm a freelance full-stack developer behind [Horizen](https://horizen.ro). I build custom web platforms for companies, from the first conversation to well after launch, and clients work directly with the person who writes the code. Most of that work lives in private repositories.
+I'm a freelance developer behind [Horizen](https://horizen.ro). I build custom web platforms for companies, from the first conversation to well after launch, and clients work directly with the person who writes the code. Most of that work lives in private repositories.
 
 **Open to:** freelance and contract work.
 

@@ -31,17 +31,11 @@
     "sweep": "#ffd97a"
   },
   "header": {
-    "name": "Cătălin-Cristian Cistelican",
-    "subtitle": "Full-stack web developer · PHP · JavaScript / TypeScript · MySQL",
+    "name": "I build what businesses run on.",
+    "subtitle": "Freelance developer · PHP · JavaScript / TypeScript · MySQL",
     "highlight": "horizen.ro",
     "status": "Available for projects",
-    "lines": [
-      "Multi-tenant SaaS platforms",
-      "Marketplaces and e-commerce",
-      "Internal tools people actually use",
-      "Integrations that survive failures",
-      "Open to freelance and contract work"
-    ]
+    "floaters": []
   },
   "build": [
     {
@@ -98,5 +92,31 @@
     "subtitle": "You work directly with the person who writes the code.",
     "line": "hello@horizen.ro  ·  horizen.ro  ·  LinkedIn",
     "button": "Start a project"
-  }
+  },
+  "projects": [
+    {
+      "id": "sitekeeper",
+      "name": "SiteKeeper",
+      "icon": "pulse",
+      "subtitle": "Open source · PHP + MySQL",
+      "description": "Self-hosted monitoring for people who look after client websites: uptime, SSL and domain expiry, status pages and monthly client reports.",
+      "tags": [
+        "Uptime",
+        "Status pages",
+        "Client reports"
+      ]
+    },
+    {
+      "id": "profile-cards",
+      "name": "Profile Cards",
+      "icon": "cards",
+      "subtitle": "Open source · GitHub Action",
+      "description": "The animated cards on this page, for your own GitHub profile. Counts private contributions, needs no external server.",
+      "tags": [
+        "GitHub Action",
+        "SVG",
+        "Zero dependencies"
+      ]
+    }
+  ]
 }
