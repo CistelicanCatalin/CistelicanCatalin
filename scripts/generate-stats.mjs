@@ -1,6 +1,9 @@
-// Generates dist/stats.svg (contributions + streaks) and dist/activity.svg (last 31 days)
-// from the GitHub contribution calendar. Private contributions are counted when
-// "Private contributions" is enabled in the profile settings. No dependencies.
+// Generates the animated profile SVGs into dist/:
+//   header.svg   name, role and a typed line that cycles through what I build
+//   stats.svg    contributions this year / this month, current and longest streak
+//   activity.svg contributions per month for the last 12 months
+// Data comes from the GitHub contribution calendar, which includes private
+// contributions when "Private contributions" is enabled on the profile.
 // Usage: GITHUB_TOKEN=... GH_USER=... node scripts/generate-stats.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -20,7 +23,121 @@ if (!res.ok || json.errors) throw new Error(JSON.stringify(json.errors ?? json))
 const cal = json.data.user.contributionsCollection.contributionCalendar;
 const days = cal.weeks.flatMap((w) => w.contributionDays);
 
-// ---- streaks ----
+// ---------- helpers ----------
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const num = (n) => n.toLocaleString('en-US');
+const fmt = (iso, withYear = false) =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC',
+  });
+// Show the year on both ends when a range crosses into a new year.
+const range = (a, b) =>
+  a === b ? fmt(a, true) : `${fmt(a, a.slice(0, 4) !== b.slice(0, 4))} – ${fmt(b, true)}`;
+const r2 = (n) => Math.round(n * 100) / 100;
+
+const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif`;
+const MONO = `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace`;
+const style = (extra = '') => `
+  <style>
+    :root { --bg:#ffffff; --border:#d0d7de; --text:#1f2328; --muted:#59636e; --accent:#1a7f37; --accent2:#2da44e; --soft:#dafbe1; --grid:#eaeef2; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --border:#30363d; --text:#e6edf3; --muted:#9198a1; --accent:#3fb950; --accent2:#2ea043; --soft:#0f2e1a; --grid:#21262d; }
+    }
+    text { font-family: ${FONT}; fill: var(--text); }
+    .muted { fill: var(--muted); }
+    .accent { fill: var(--accent); }
+    .rise { opacity: 0; transform: translateY(8px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+    ${extra}
+  </style>`;
+const frame = (w, h) => `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="10" fill="var(--bg)" stroke="var(--border)"/>`;
+// A thin accent line across the top whose highlight sweeps from left to right.
+const sheen = (w) => `
+  <defs><linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="var(--accent2)" stop-opacity=".15"/>
+    <stop offset=".5" stop-color="var(--accent)" stop-opacity="1"/>
+    <stop offset="1" stop-color="var(--accent2)" stop-opacity=".15"/>
+    <animate attributeName="x1" values="-1;1" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="x2" values="0;2" dur="4s" repeatCount="indefinite"/>
+  </linearGradient></defs>
+  <rect x="10" y="0.5" width="${w - 20}" height="3" rx="1.5" fill="url(#sheen)"/>`;
+
+// ---------- header ----------
+const lines = [
+  'Multi-tenant SaaS platforms',
+  'Marketplaces and e-commerce',
+  'Internal tools people actually use',
+  'Integrations that survive failures',
+  'Open to freelance and contract work',
+];
+const HW = 800, HH = 190, fs = 18, charW = fs * 0.56, tx = 74, ty = 150;
+// One shared timeline: the clip width types each line in, holds, then erases it.
+const TYPE = 0.06, ERASE = 0.025, HOLD = 1.8, GAP = 0.35;
+const slots = [];
+let t = 0;
+for (const l of lines) {
+  const start = t;
+  const typed = start + l.length * TYPE;
+  const held = typed + HOLD;
+  const erased = held + l.length * ERASE;
+  t = erased + GAP;
+  slots.push({ l, start, typed, held, erased, end: t });
+}
+const total = t;
+const pts = []; // [time, width]
+for (const s of slots) {
+  for (let k = 0; k <= s.l.length; k++) pts.push([s.start + k * TYPE, k * charW]);
+  for (let k = s.l.length - 1; k >= 0; k--) pts.push([s.held + (s.l.length - k) * ERASE, k * charW]);
+}
+pts[0][0] = 0;
+const keyTimes = pts.map(([tt]) => r2(tt / total).toFixed(4));
+// keyTimes must be strictly ascending and end at 1 for discrete animations.
+for (let i = 1; i < keyTimes.length; i++) if (+keyTimes[i] <= +keyTimes[i - 1]) keyTimes[i] = (+keyTimes[i - 1] + 0.0001).toFixed(4);
+keyTimes.push('1');
+const widths = [...pts.map(([, w]) => r2(w)), 0];
+const xs = widths.map((w) => r2(tx + w + 2));
+const lineEls = slots.map((s, i) => {
+  const a = r2(s.start / total), b = r2(s.end / total);
+  const anim = i === 0
+    ? `<animate attributeName="opacity" values="1;0" keyTimes="0;${b}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>`
+    : i === slots.length - 1
+      ? `<animate attributeName="opacity" values="0;1" keyTimes="0;${a}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>`
+      : `<animate attributeName="opacity" values="0;1;0" keyTimes="0;${a};${b}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>`;
+  return `<text x="${tx}" y="${ty}" font-size="${fs}" class="accent" style="font-family:${MONO}" textLength="${r2(s.l.length * charW)}" lengthAdjust="spacing" opacity="${i === 0 ? 1 : 0}">${esc(s.l)}${anim}</text>`;
+}).join('\n    ');
+const header = `<svg xmlns="http://www.w3.org/2000/svg" width="${HW}" height="${HH}" viewBox="0 0 ${HW} ${HH}" role="img" aria-label="Cătălin-Cristian Cistelican, full-stack web developer. ${esc(lines.join('. '))}.">${style(`
+    .dot { transform-origin: center; transform-box: fill-box; animation: pulse 2s ease-out infinite; }
+    @keyframes pulse { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+    .blink { animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }`)}
+  ${frame(HW, HH)}${sheen(HW)}
+  <g class="rise">
+    <text x="40" y="66" font-size="32" font-weight="700">Cătălin-Cristian Cistelican</text>
+  </g>
+  <g class="rise" style="animation-delay:.15s">
+    <text x="40" y="98" font-size="16" class="muted">Full-stack web developer · PHP · JavaScript / TypeScript · MySQL · <tspan class="accent" font-weight="600">horizen.ro</tspan></text>
+  </g>
+  <g class="rise" style="animation-delay:.3s">
+    <text x="40" y="${ty}" font-size="${fs}" class="muted" style="font-family:${MONO}">&gt;_</text>
+    <defs><clipPath id="type"><rect x="${tx}" y="${ty - fs}" width="0" height="${fs + 8}">
+      <animate attributeName="width" values="${widths.join(';')}" keyTimes="${keyTimes.join(';')}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>
+    </rect></clipPath></defs>
+    <g clip-path="url(#type)">
+    ${lineEls}
+    </g>
+    <rect y="${ty - fs + 3}" width="${r2(charW * 0.9)}" height="${fs + 2}" fill="var(--accent)" class="blink" x="${tx + 2}">
+      <animate attributeName="x" values="${xs.join(';')}" keyTimes="${keyTimes.join(';')}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <g class="rise" style="animation-delay:.45s">
+    <circle cx="${HW - 186}" cy="40" r="5" fill="var(--accent)" class="dot"/>
+    <circle cx="${HW - 186}" cy="40" r="5" fill="var(--accent)"/>
+    <text x="${HW - 172}" y="45" font-size="14" class="muted">Available for projects</text>
+  </g>
+</svg>
+`;
+
+// ---------- streaks ----------
 let longest = { len: 0, start: null, end: null };
 let run = { len: 0, start: null };
 for (const d of days) {
@@ -29,91 +146,90 @@ for (const d of days) {
     if (run.len > longest.len) longest = { len: run.len, start: run.start, end: d.date };
   } else run = { len: 0, start: null };
 }
-// Current streak: today may still be empty, so start from yesterday in that case.
 let i = days.length - 1;
-if (days[i].contributionCount === 0) i--;
-let current = { len: 0, start: null, end: i >= 0 ? days[i].date : null };
-for (; i >= 0 && days[i].contributionCount > 0; i--) {
-  current.len++;
-  current.start = days[i].date;
+if (days[i].contributionCount === 0) i--; // today may still be empty
+const current = { len: 0, start: null, end: i >= 0 ? days[i].date : null };
+for (; i >= 0 && days[i].contributionCount > 0; i--) { current.len++; current.start = days[i].date; }
+
+// ---------- months ----------
+const byMonth = new Map();
+for (const d of days) byMonth.set(d.date.slice(0, 7), (byMonth.get(d.date.slice(0, 7)) ?? 0) + d.contributionCount);
+const lastDay = days.at(-1).date;
+const months = [];
+{
+  let y = +lastDay.slice(0, 4), m = +lastDay.slice(5, 7);
+  for (let k = 0; k < 12; k++) {
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    months.unshift({ key, count: byMonth.get(key) ?? 0 });
+    if (--m === 0) { m = 12; y--; }
+  }
 }
+const monthName = (key, long = false) =>
+  new Date(key + '-01T00:00:00Z').toLocaleDateString('en-US', { month: long ? 'long' : 'short', year: long ? 'numeric' : undefined, timeZone: 'UTC' });
+const thisMonth = months.at(-1);
+const yearTotal = months.reduce((s, m) => s + m.count, 0);
+const activeMonths = months.filter((m) => m.count > 0).length;
 
-const fmt = (iso, withYear = false) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC',
-  });
-const range = (a, b) => (a && b ? (a === b ? fmt(a, true) : `${fmt(a)} – ${fmt(b, true)}`) : 'No streak yet');
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-const style = `
-  <style>
-    :root { --bg:#ffffff; --border:#d0d7de; --text:#1f2328; --muted:#59636e; --accent:#1a7f37; --fill:#2da44e; --grid:#eaeef2; }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg:#0d1117; --border:#30363d; --text:#e6edf3; --muted:#9198a1; --accent:#3fb950; --fill:#2ea043; --grid:#21262d; }
-    }
-    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: var(--text); }
-    .muted { fill: var(--muted); }
-    .big { font-size: 30px; font-weight: 600; }
-    .label { font-size: 14px; font-weight: 600; }
-    .small { font-size: 12px; }
-    .accent { fill: var(--accent); }
-    .fade { opacity: 0; animation: in .6s ease-out forwards; }
-    @keyframes in { to { opacity: 1; } }
-  </style>`;
-
-// ---- stats card ----
-const W = 800, H = 170, col = W / 3;
+// ---------- stats card ----------
+const SW = 800, SH = 150, col = SW / 4;
 const cells = [
-  { value: cal.totalContributions.toLocaleString('en-US'), label: 'Contributions', sub: `${fmt(days[0].date)} – ${fmt(days.at(-1).date, true)}` },
-  { value: `${current.len}`, label: 'Current streak', sub: current.len ? range(current.start, current.end) : 'Start one today', accent: true },
-  { value: `${longest.len}`, label: 'Longest streak', sub: range(longest.start, longest.end) },
+  { value: num(cal.totalContributions), label: 'Contributions', sub: `last 12 months` },
+  { value: num(thisMonth.count), label: monthName(thisMonth.key, true), sub: 'so far this month' },
+  { value: `${current.len}`, label: 'Current streak', sub: current.len ? range(current.start, current.end) : 'starts today', accent: true },
+  { value: `${longest.len}`, label: 'Longest streak', sub: longest.len ? range(longest.start, longest.end) : '–' },
 ];
-const stats = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cal.totalContributions} contributions in the last year, current streak ${current.len} days, longest streak ${longest.len} days">${style}
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="6" fill="var(--bg)" stroke="var(--border)"/>
-  <line x1="${col}" y1="30" x2="${col}" y2="${H - 30}" stroke="var(--border)"/>
-  <line x1="${col * 2}" y1="30" x2="${col * 2}" y2="${H - 30}" stroke="var(--border)"/>
-  ${cells.map((c, k) => `<g class="fade" style="animation-delay:${k * 0.15}s" text-anchor="middle">
-    <text x="${col * k + col / 2}" y="72" class="big${c.accent ? ' accent' : ''}">${esc(c.value)}</text>
-    <text x="${col * k + col / 2}" y="102" class="label">${esc(c.label)}</text>
-    <text x="${col * k + col / 2}" y="126" class="small muted">${esc(c.sub)}</text>
+const stats = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" role="img" aria-label="${cal.totalContributions} contributions in the last year, ${thisMonth.count} this month, current streak ${current.len} days, longest streak ${longest.len} days">${style()}
+  ${frame(SW, SH)}${sheen(SW)}
+  ${[1, 2, 3].map((k) => `<line x1="${col * k}" y1="34" x2="${col * k}" y2="${SH - 30}" stroke="var(--border)"/>`).join('')}
+  ${cells.map((c, k) => `<g class="rise" style="animation-delay:${k * 0.12}s" text-anchor="middle">
+    <text x="${col * k + col / 2}" y="68" font-size="30" font-weight="700"${c.accent ? ' class="accent"' : ''}>${esc(c.value)}</text>
+    <text x="${col * k + col / 2}" y="96" font-size="14" font-weight="600">${esc(c.label)}</text>
+    <text x="${col * k + col / 2}" y="118" font-size="12" class="muted">${esc(c.sub)}</text>
   </g>`).join('\n  ')}
 </svg>
 `;
 
-// ---- activity graph (last 31 days) ----
-const last = days.slice(-31);
-const GW = 800, GH = 280, pl = 48, pr = 20, pt = 48, pb = 40;
-const iw = GW - pl - pr, ih = GH - pt - pb;
-const max = Math.max(4, ...last.map((d) => d.contributionCount));
-const step = Math.max(1, Math.ceil(max / 4));
+// ---------- monthly activity ----------
+const AW = 800, AH = 300, pl = 52, pr = 24, pt = 70, pb = 44;
+const iw = AW - pl - pr, ih = AH - pt - pb;
+const max = Math.max(10, ...months.map((m) => m.count));
+const step = Math.ceil(max / 4 / 10) * 10 || 10;
 const top = step * 4;
-const x = (k) => pl + (iw * k) / (last.length - 1);
-const y = (v) => pt + ih - (ih * v) / top;
-const pts = last.map((d, k) => [x(k), y(d.contributionCount)]);
-const line = pts.map(([px, py], k) => `${k ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`).join(' ');
-const area = `${line} L${x(last.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
-const sum = last.reduce((s, d) => s + d.contributionCount, 0);
-const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${GW}" height="${GH}" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${sum} contributions in the last 31 days">${style}
-  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="var(--fill)" stop-opacity=".35"/><stop offset="1" stop-color="var(--fill)" stop-opacity="0"/>
-  </linearGradient>
-  <clipPath id="reveal"><rect x="0" y="0" width="0" height="${GH}"><animate attributeName="width" from="0" to="${GW}" dur="1.6s" fill="freeze"/></rect></clipPath></defs>
-  <rect x="0.5" y="0.5" width="${GW - 1}" height="${GH - 1}" rx="6" fill="var(--bg)" stroke="var(--border)"/>
-  <text x="${pl}" y="30" class="label">Contributions · last 31 days</text>
-  <text x="${GW - pr}" y="30" class="small muted" text-anchor="end">${sum.toLocaleString('en-US')} total</text>
-  ${[0, 1, 2, 3, 4].map((t) => `<line x1="${pl}" x2="${GW - pr}" y1="${y(t * step)}" y2="${y(t * step)}" stroke="var(--grid)"/>
-  <text x="${pl - 8}" y="${y(t * step) + 4}" class="small muted" text-anchor="end">${t * step}</text>`).join('\n  ')}
-  ${last.map((d, k) => (k % 5 === 0 || k === last.length - 1)
-    ? `<text x="${x(k)}" y="${GH - 14}" class="small muted" text-anchor="middle">${fmt(d.date)}</text>` : '').join('')}
-  <g clip-path="url(#reveal)">
-    <path d="${area}" fill="url(#g)"/>
-    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    ${pts.map(([px, py], k) => `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>${fmt(last[k].date, true)}: ${last[k].contributionCount}</title></circle>`).join('')}
+const slot = iw / months.length, bw = slot * 0.56;
+const yv = (v) => pt + ih - (ih * v) / top;
+const bars = months.map((m, k) => {
+  const x = pl + slot * k + (slot - bw) / 2;
+  const h = r2((ih * m.count) / top);
+  const y = r2(pt + ih - h);
+  const delay = r2(0.25 + k * 0.07);
+  const isNow = k === months.length - 1;
+  return `<g>
+    <title>${monthName(m.key, true)}: ${num(m.count)} contributions</title>
+    <rect x="${r2(x)}" y="${pt + ih}" width="${r2(bw)}" height="0" rx="4" fill="url(#bar)"${isNow ? ' stroke="var(--accent)" stroke-width="1.5"' : ''}>
+      <animate attributeName="height" from="0" to="${h}" begin="${delay}s" dur=".8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
+      <animate attributeName="y" from="${pt + ih}" to="${y}" begin="${delay}s" dur=".8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
+    </rect>
+    ${m.count ? `<text x="${r2(x + bw / 2)}" y="${r2(y - 8)}" font-size="12" font-weight="600" text-anchor="middle" class="rise" style="animation-delay:${r2(delay + 0.6)}s">${num(m.count)}</text>` : ''}
+    <text x="${r2(x + bw / 2)}" y="${AH - 18}" font-size="12" text-anchor="middle" class="muted"${isNow ? ' font-weight="600"' : ''}>${monthName(m.key)}</text>
+  </g>`;
+}).join('\n  ');
+const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}" viewBox="0 0 ${AW} ${AH}" role="img" aria-label="Contributions per month over the last 12 months, ${yearTotal} in total">${style()}
+  <defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)" stop-opacity=".55"/>
+  </linearGradient></defs>
+  ${frame(AW, AH)}${sheen(AW)}
+  <g class="rise">
+    <text x="${pl}" y="38" font-size="15" font-weight="600">Contributions per month</text>
+    <text x="${AW - pr}" y="38" font-size="13" class="muted" text-anchor="end">${num(yearTotal)} in the last 12 months · ${activeMonths} active months</text>
   </g>
+  ${[0, 1, 2, 3, 4].map((k) => `<line x1="${pl}" x2="${AW - pr}" y1="${yv(k * step)}" y2="${yv(k * step)}" stroke="var(--grid)"${k ? ' stroke-dasharray="3 4"' : ''}/>
+  <text x="${pl - 10}" y="${yv(k * step) + 4}" font-size="11" class="muted" text-anchor="end">${k * step}</text>`).join('\n  ')}
+  ${bars}
 </svg>
 `;
 
 mkdirSync('dist', { recursive: true });
+writeFileSync('dist/header.svg', header);
 writeFileSync('dist/stats.svg', stats);
 writeFileSync('dist/activity.svg', activity);
-console.log(`total=${cal.totalContributions} current=${current.len} longest=${longest.len} last31=${sum}`);
+console.log(`total=${cal.totalContributions} month=${thisMonth.count} current=${current.len} longest=${longest.len} months=${months.map((m) => m.count).join(',')}`);
