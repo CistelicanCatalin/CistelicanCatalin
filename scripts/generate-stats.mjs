@@ -105,12 +105,23 @@ const lineEls = slots.map((s, i) => {
       : `<animate attributeName="opacity" values="0;1;0" keyTimes="0;${a};${b}" calcMode="discrete" dur="${r2(total)}s" repeatCount="indefinite"/>`;
   return `<text x="${tx}" y="${ty}" font-size="${fs}" class="accent" style="font-family:${MONO}" textLength="${r2(s.l.length * charW)}" lengthAdjust="spacing" opacity="${i === 0 ? 1 : 0}">${esc(s.l)}${anim}</text>`;
 }).join('\n    ');
+// Code fragments drifting upwards on the right side of the header, behind the text.
+const floaters = [
+  ['</>', 520, 175, 0], ['{ }', 610, 185, 1.6], ['=>', 700, 170, 3.1], ['$_', 560, 180, 4.4],
+  ['SELECT', 655, 190, 5.8], ['git push', 470, 185, 7.2], ['200 OK', 735, 182, 2.4], ['fn()', 760, 188, 6.5],
+].map(([t, x, y, d]) => `<text x="${x}" y="${y}" class="float" style="animation-delay:${d}s">${esc(t)}</text>`).join('\n    ');
+
 const header = `<svg xmlns="http://www.w3.org/2000/svg" width="${HW}" height="${HH}" viewBox="0 0 ${HW} ${HH}" role="img" aria-label="Cătălin-Cristian Cistelican, full-stack web developer. ${esc(lines.join('. '))}.">${style(`
     .dot { transform-origin: center; transform-box: fill-box; animation: pulse 2s ease-out infinite; }
     @keyframes pulse { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
     .blink { animation: blink 1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }`)}
+    @keyframes blink { 50% { opacity: 0; } }
+    .float { opacity: 0; animation: float 9s linear infinite; }
+    @keyframes float { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .5; } 85% { opacity: .5; } 100% { opacity: 0; transform: translateY(-120px); } }`)}
   ${frame(HW, HH)}${sheen(HW)}
+  <g style="font-family:${MONO}" class="muted" font-size="13">
+    ${floaters}
+  </g>
   <g class="rise">
     <text x="40" y="66" font-size="32" font-weight="700">Cătălin-Cristian Cistelican</text>
   </g>
@@ -170,6 +181,30 @@ const thisMonth = months.at(-1);
 const yearTotal = months.reduce((s, m) => s + m.count, 0);
 const activeMonths = months.filter((m) => m.count > 0).length;
 
+// Odometer-style number: every digit is a column of 0-9 that rolls up to its value.
+function roll(value, cx, y, size, delay, id, accent) {
+  const dw = size * 0.62, cw = size * 0.3, lh = size * 1.2;
+  const chars = [...String(value)];
+  const width = chars.reduce((w, ch) => w + (/\d/.test(ch) ? dw : cw), 0);
+  let x = cx - width / 2;
+  const cls = accent ? ' class="accent"' : '';
+  const parts = chars.map((ch, j) => {
+    const x0 = x;
+    x += /\d/.test(ch) ? dw : cw;
+    if (!/\d/.test(ch)) return `<text x="${r2(x0 + cw / 2)}" y="${y}" font-size="${size}" font-weight="700"${cls}>${esc(ch)}</text>`;
+    const d = +ch;
+    const seq = [...Array(10).keys(), ...Array.from({ length: d + 1 }, (_, n) => n)]; // spin once, land on d
+    const dist = r2((seq.length - 1) * lh);
+    const dur = r2(1.1 + j * 0.12);
+    return `<defs><clipPath id="${id}c${j}"><rect x="${r2(x0)}" y="${r2(y - size)}" width="${r2(dw)}" height="${r2(size * 1.25)}"/></clipPath></defs>
+    <g clip-path="url(#${id}c${j})"><g>
+      ${seq.map((n, s) => `<text x="${r2(x0 + dw / 2)}" y="${r2(y + s * lh)}" font-size="${size}" font-weight="700"${cls}>${n}</text>`).join('')}
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -${dist}" keyTimes="0;1" calcMode="spline" keySplines=".15 .75 .25 1" begin="${delay}s" dur="${dur}s" fill="freeze"/>
+    </g></g>`;
+  });
+  return parts.join('\n    ');
+}
+
 // ---------- stats card ----------
 const SW = 800, SH = 150, col = SW / 4;
 const cells = [
@@ -182,7 +217,7 @@ const stats = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${S
   ${frame(SW, SH)}${sheen(SW)}
   ${[1, 2, 3].map((k) => `<line x1="${col * k}" y1="34" x2="${col * k}" y2="${SH - 30}" stroke="var(--border)"/>`).join('')}
   ${cells.map((c, k) => `<g class="rise" style="animation-delay:${k * 0.12}s" text-anchor="middle">
-    <text x="${col * k + col / 2}" y="68" font-size="30" font-weight="700"${c.accent ? ' class="accent"' : ''}>${esc(c.value)}</text>
+    ${roll(c.value, col * k + col / 2, 68, 30, 0.3 + k * 0.15, `n${k}`, c.accent)}
     <text x="${col * k + col / 2}" y="96" font-size="14" font-weight="600">${esc(c.label)}</text>
     <text x="${col * k + col / 2}" y="118" font-size="12" class="muted">${esc(c.sub)}</text>
   </g>`).join('\n  ')}
@@ -203,7 +238,11 @@ const bars = months.map((m, k) => {
   const y = r2(pt + ih - h);
   const delay = r2(0.25 + k * 0.07);
   const isNow = k === months.length - 1;
+  const glow = isNow && m.count ? `<rect x="${r2(x - 4)}" y="${r2(y - 4)}" width="${r2(bw + 8)}" height="${r2(h + 4)}" rx="7" fill="var(--accent)" opacity="0">
+      <animate attributeName="opacity" values="0;.28;0" dur="2.4s" begin="${r2(delay + 0.9)}s" repeatCount="indefinite"/>
+    </rect>` : '';
   return `<g>
+    ${glow}
     <title>${monthName(m.key, true)}: ${num(m.count)} contributions</title>
     <rect x="${r2(x)}" y="${pt + ih}" width="${r2(bw)}" height="0" rx="4" fill="url(#bar)"${isNow ? ' stroke="var(--accent)" stroke-width="1.5"' : ''}>
       <animate attributeName="height" from="0" to="${h}" begin="${delay}s" dur=".8s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
@@ -213,6 +252,19 @@ const bars = months.map((m, k) => {
     <text x="${r2(x + bw / 2)}" y="${AH - 18}" font-size="12" text-anchor="middle" class="muted"${isNow ? ' font-weight="600"' : ''}>${monthName(m.key)}</text>
   </g>`;
 }).join('\n  ');
+// Month-over-month change, shown as a small pill next to the title.
+const prev = months.at(-2);
+const monthOnly = (key) => new Date(key + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+let badge = '';
+if (prev.count > 0) {
+  const pct = Math.round(((thisMonth.count - prev.count) / prev.count) * 100);
+  const label = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs ${monthOnly(prev.key)}`;
+  const pw = r2(label.length * 7 + 20);
+  badge = `<g class="rise" style="animation-delay:1.6s">
+      <rect x="${pl + 196}" y="21" width="${pw}" height="24" rx="12" fill="var(--soft)" stroke="var(--accent)" stroke-opacity=".5"/>
+      <text x="${r2(pl + 196 + pw / 2)}" y="37" font-size="12" font-weight="600" text-anchor="middle" class="accent">${esc(label)}</text>
+    </g>`;
+}
 const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="${AH}" viewBox="0 0 ${AW} ${AH}" role="img" aria-label="Contributions per month over the last 12 months, ${yearTotal} in total">${style()}
   <defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)" stop-opacity=".55"/>
@@ -220,6 +272,7 @@ const activity = `<svg xmlns="http://www.w3.org/2000/svg" width="${AW}" height="
   ${frame(AW, AH)}${sheen(AW)}
   <g class="rise">
     <text x="${pl}" y="38" font-size="15" font-weight="600">Contributions per month</text>
+    ${badge}
     <text x="${AW - pr}" y="38" font-size="13" class="muted" text-anchor="end">${num(yearTotal)} in the last 12 months · ${activeMonths} active months</text>
   </g>
   ${[0, 1, 2, 3, 4].map((k) => `<line x1="${pl}" x2="${AW - pr}" y1="${yv(k * step)}" y2="${yv(k * step)}" stroke="var(--grid)"${k ? ' stroke-dasharray="3 4"' : ''}/>
