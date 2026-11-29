@@ -363,7 +363,148 @@ const ringsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${RW}" height="
 </svg>
 `;
 
+// ---------- contribution calendar ----------
+// GitHub-style year grid. Cells light up in a wave from left to right, then a soft
+// highlight keeps sweeping across the filled cells.
+const nonZero = days.map((d) => d.contributionCount).filter((c) => c > 0).sort((a, b) => a - b);
+const q = (p) => nonZero[Math.min(nonZero.length - 1, Math.floor(p * nonZero.length))] ?? 1;
+const cuts = [q(0.25), q(0.5), q(0.75)];
+const level = (c) => (c === 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4);
+const CW = 800, CH = 196, cell = 11, cg = 3, cx0 = 44, cy0 = 54;
+const calCells = [];
+cal.weeks.forEach((w, wi) => w.contributionDays.forEach((d) => {
+  const dow = new Date(d.date + 'T00:00:00Z').getUTCDay();
+  calCells.push({ x: cx0 + wi * (cell + cg), y: cy0 + dow * (cell + cg), d, wi, dow });
+}));
+const monthLabels = [];
+cal.weeks.forEach((w, wi) => {
+  const first = w.contributionDays[0].date;
+  const prevW = cal.weeks[wi - 1];
+  if (wi > 0 && first.slice(5, 7) !== prevW.contributionDays[0].date.slice(5, 7)) {
+    if (wi < cal.weeks.length - 2) monthLabels.push(`<text x="${cx0 + wi * (cell + cg)}" y="${cy0 - 10}" font-size="11" class="muted">${monthName(first.slice(0, 7))}</text>`);
+  }
+});
+const sweepW = 160;
+const calendarSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Contribution calendar: ${cal.totalContributions} contributions in the last year">${style(`
+    .l0 { fill: #ebedf0; } .l1 { fill: #9be9a8; } .l2 { fill: #40c463; } .l3 { fill: #30a14e; } .l4 { fill: #216e39; }
+    @media (prefers-color-scheme: dark) { .l0 { fill: #161b22; } .l1 { fill: #0e4429; } .l2 { fill: #006d32; } .l3 { fill: #26a641; } .l4 { fill: #39d353; } }
+    .c { opacity: 0; animation: pop .45s ease-out forwards; }
+    @keyframes pop { from { opacity: 0; } to { opacity: 1; } }`)}
+  <defs>
+    <linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#56d364" stop-opacity="0"/><stop offset=".5" stop-color="#56d364" stop-opacity=".6"/><stop offset="1" stop-color="#56d364" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="filled">${calCells.filter((c) => c.d.contributionCount > 0).map((c) => `<rect x="${c.x}" y="${c.y}" width="${cell}" height="${cell}" rx="2" fill="#fff"/>`).join('')}</mask>
+  </defs>
+  ${frame(CW, CH)}${sheen(CW)}
+  <g class="rise">
+    <text x="${cx0}" y="26" font-size="15" font-weight="600">${num(cal.totalContributions)} contributions in the last year</text>
+  </g>
+  ${monthLabels.join('')}
+  ${[['Mon', 1], ['Wed', 3], ['Fri', 5]].map(([t, r]) => `<text x="${cx0 - 8}" y="${cy0 + r * (cell + cg) + 9}" font-size="10" class="muted" text-anchor="end">${t}</text>`).join('')}
+  ${calCells.map((c) => `<rect x="${c.x}" y="${c.y}" width="${cell}" height="${cell}" rx="2" class="c l${level(c.d.contributionCount)}" style="animation-delay:${r2(0.2 + c.wi * 0.025 + c.dow * 0.012)}s"><title>${fmt(c.d.date, true)}: ${c.d.contributionCount}</title></rect>`).join('')}
+  <g mask="url(#filled)">
+    <rect x="-${sweepW}" y="${cy0}" width="${sweepW}" height="${7 * (cell + cg)}" fill="url(#sweep)">
+      <animate attributeName="x" values="-${sweepW};${CW}" dur="5s" begin="2s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <g font-size="10" class="muted">
+    <text x="${CW - 178}" y="${CH - 18}" class="muted">Less</text>
+    ${[0, 1, 2, 3, 4].map((l) => `<rect x="${CW - 150 + l * 15}" y="${CH - 28}" width="${cell}" height="${cell}" rx="2" class="l${l}"/>`).join('')}
+    <text x="${CW - 70}" y="${CH - 18}" class="muted">More</text>
+  </g>
+</svg>
+`;
+
+// ---------- "What I build" grid ----------
+// Six cards, each with a small looping icon drawn in SVG.
+const icons = {
+  saas: `<g>${[0, 1, 2].map((k) => `<rect x="0" y="${k * 9}" width="30" height="7" rx="2" fill="var(--accent)" opacity="${1 - k * 0.25}"><animate attributeName="x" values="0;${k % 2 ? -3 : 3};0" dur="${2 + k * 0.4}s" repeatCount="indefinite"/></rect>`).join('')}</g>`,
+  market: `<g><path d="M3 10 L27 10 L24 28 L6 28 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 10 Q10 2 15 2 Q20 2 20 10" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      ${[0, 1, 2].map((k) => `<circle cx="${9 + k * 6}" cy="19" r="2" fill="var(--accent)"><animate attributeName="cy" values="19;15;19" dur="1.2s" begin="${k * 0.2}s" repeatCount="indefinite"/></circle>`).join('')}</g>`,
+  tools: `<g transform="translate(15 15)"><g><path d="${Array.from({ length: 8 }, (_, k) => { const a = (k * Math.PI) / 4; return `M${r2(Math.cos(a) * 9)} ${r2(Math.sin(a) * 9)} L${r2(Math.cos(a) * 14)} ${r2(Math.sin(a) * 14)}`; }).join(' ')}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+      <circle r="9" fill="none" stroke="var(--accent)" stroke-width="3"/><circle r="3.5" fill="var(--accent)"/>
+      <animateTransform attributeName="transform" type="rotate" values="0;360" dur="6s" repeatCount="indefinite"/></g></g>`,
+  learn: `<g><rect x="0" y="4" width="30" height="20" rx="3" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M12 9 L20 14 L12 19 Z" fill="var(--accent)"/>
+      <rect x="0" y="27" width="30" height="3" rx="1.5" fill="var(--grid)"/><rect x="0" y="27" width="0" height="3" rx="1.5" fill="var(--accent)"><animate attributeName="width" values="0;30;30" keyTimes="0;.8;1" dur="2.6s" repeatCount="indefinite"/></rect></g>`,
+  integrate: `<g><circle cx="4" cy="15" r="4" fill="var(--accent)"/><circle cx="28" cy="15" r="4" fill="var(--accent)"/><line x1="8" y1="15" x2="24" y2="15" stroke="var(--grid)" stroke-width="2.5"/>
+      <circle cy="15" r="2.6" fill="var(--accent)"><animate attributeName="cx" values="8;24;8" dur="1.8s" repeatCount="indefinite"/></circle></g>`,
+  audit: `<g><path d="M15 1 L28 6 V15 Q28 25 15 30 Q2 25 2 15 V6 Z" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M9 15 L13.5 19.5 L21 11" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20">
+      <animate attributeName="stroke-dashoffset" values="20;0;0;20" keyTimes="0;.35;.85;1" dur="3s" repeatCount="indefinite"/></path></g>`,
+};
+const buildCards = [
+  ['saas', 'Multi-tenant SaaS', 'One codebase, many organisations,', 'strict tenant isolation'],
+  ['market', 'Marketplaces & shops', 'Vendors, split orders, payouts,', 'stock reservation'],
+  ['tools', 'Internal business tools', 'Stock, approvals, barcode', 'scanning, audit trails'],
+  ['learn', 'Learning platforms', 'Courses, quizzes, progress', 'tracking, certificates'],
+  ['integrate', 'Integrations', 'Payments, accounting, CRM,', 'webhooks that retry'],
+  ['audit', 'Audits & maintenance', 'Performance, security,', 'deploys and backups'],
+];
+const BW = 800, pad = 16, bgap = 12, bcw = (BW - 2 * pad - 2 * bgap) / 3, bch = 104, BH = pad * 2 + bch * 2 + bgap;
+const buildSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}" role="img" aria-label="What I build: ${esc(buildCards.map((c) => c[1]).join(', '))}">${style()}
+  ${buildCards.map(([icon, title, l1, l2], k) => {
+    const x = r2(pad + (k % 3) * (bcw + bgap)), y = r2(pad + Math.floor(k / 3) * (bch + bgap));
+    return `<g class="rise" style="animation-delay:${r2(k * 0.12)}s">
+    <g transform="translate(${x} ${y})">
+      <rect x="0.5" y="0.5" width="${r2(bcw - 1)}" height="${bch - 1}" rx="10" fill="var(--bg)" stroke="var(--border)"/>
+      <rect x="12" y="0.5" width="${r2(bcw - 24)}" height="2" rx="1" fill="var(--accent)" opacity=".5"/>
+      <g transform="translate(18 20)">${icons[icon]}</g>
+      <text x="62" y="36" font-size="14" font-weight="700">${esc(title)}</text>
+      <text x="18" y="72" font-size="12" class="muted">${esc(l1)}</text>
+      <text x="18" y="89" font-size="12" class="muted">${esc(l2)}</text>
+    </g></g>`;
+  }).join('\n  ')}
+</svg>
+`;
+
+// ---------- get in touch ----------
+const GW = 800, GH = 176;
+const contact = `<svg xmlns="http://www.w3.org/2000/svg" width="${GW}" height="${GH}" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Have a project in mind? Start a project at horizen.ro/contact or write to hello@horizen.ro">${style(`
+    .ring { transform-box: fill-box; transform-origin: center; animation: ring 2.2s ease-out infinite; }
+    @keyframes ring { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18, 1.6); } }
+    .nudge { animation: nudge 1.6s ease-in-out infinite; }
+    @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }`)}
+  <defs><radialGradient id="blob"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs>
+  ${frame(GW, GH)}${sheen(GW)}
+  <circle cx="660" cy="90" r="150" fill="url(#blob)">
+    <animate attributeName="cx" values="640;700;640" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="70;110;70" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <g class="rise">
+    <text x="40" y="64" font-size="26" font-weight="700">Have a project in mind?</text>
+    <text x="40" y="94" font-size="15" class="muted">You work directly with the person who writes the code.</text>
+  </g>
+  <g class="rise" style="animation-delay:.25s">
+    <text x="40" y="136" font-size="14" class="muted">hello@horizen.ro  ·  horizen.ro  ·  LinkedIn</text>
+  </g>
+  <g class="rise" style="animation-delay:.4s"><g transform="translate(560 68)">
+    <rect class="ring" x="0" y="0" width="200" height="44" rx="22" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <rect x="0" y="0" width="200" height="44" rx="22" fill="var(--accent)"/>
+    <text x="86" y="28" font-size="15" font-weight="700" text-anchor="middle" style="fill:var(--bg)">Start a project</text>
+    <g class="nudge"><text x="166" y="28" font-size="17" font-weight="700" style="fill:var(--bg)">→</text></g>
+  </g></g>
+</svg>
+`;
+
+// ---------- section divider ----------
+const DW = 800, DH = 14;
+const divider = `<svg xmlns="http://www.w3.org/2000/svg" width="${DW}" height="${DH}" viewBox="0 0 ${DW} ${DH}" role="presentation">${style()}
+  <defs><linearGradient id="dl" x1="0" x2="1"><stop offset="0" stop-color="var(--border)" stop-opacity="0"/><stop offset=".15" stop-color="var(--border)"/><stop offset=".85" stop-color="var(--border)"/><stop offset="1" stop-color="var(--border)" stop-opacity="0"/></linearGradient>
+  <linearGradient id="glow" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+  <rect x="0" y="${DH / 2 - 0.5}" width="${DW}" height="1" fill="url(#dl)"/>
+  <rect x="-200" y="${DH / 2 - 1}" width="200" height="2" rx="1" fill="url(#glow)">
+    <animate attributeName="x" values="-200;${DW}" dur="4.5s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="${DW / 2}" cy="${DH / 2}" r="3" fill="var(--accent)"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></circle>
+</svg>
+`;
+
 mkdirSync('dist', { recursive: true });
+writeFileSync('dist/calendar.svg', calendarSvg);
+writeFileSync('dist/build.svg', buildSvg);
+writeFileSync('dist/contact.svg', contact);
+writeFileSync('dist/divider.svg', divider);
 writeFileSync('dist/stack.svg', stack);
 writeFileSync('dist/rings.svg', ringsSvg);
 writeFileSync('dist/header.svg', header);
