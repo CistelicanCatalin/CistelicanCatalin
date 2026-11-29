@@ -48,6 +48,28 @@ case studies are on [horizen.ro/proiecte](https://horizen.ro/proiecte).
 
 ---
 
+### Activity
+
+Most of my work happens in private repositories, so these count private contributions
+too. They update automatically every few hours.
+
+<p align="center">
+  <img alt="Contributions and streaks" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/stats.svg" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Contributions in the last 31 days" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/activity.svg" width="100%">
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/snake-dark.svg">
+    <img alt="Contribution graph eaten by a snake" src="https://raw.githubusercontent.com/CistelicanCatalin/CistelicanCatalin/output/snake.svg" width="100%">
+  </picture>
+</p>
+
+---
+
 ### What I build
 
 **Multi-tenant SaaS platforms.** One codebase serving many organisations, each with its
